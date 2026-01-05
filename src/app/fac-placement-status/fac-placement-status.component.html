@@ -1,0 +1,79 @@
+<div class="container-fluid p-4 bg-light min-vh-100">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">Facultative Broker's Placement Status</h3>
+            <p class="text-muted small mb-0">Report Generated on: {{ 0 | date:'dd-MMM-yyyy' }}</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary btn-sm" (click)="goBack()">
+                <i class="bi bi-arrow-left me-1"></i> Back
+            </button>
+            <button class="btn btn-primary btn-sm" (click)="printReport()">
+                <i class="bi bi-printer me-1"></i> Print / Export
+            </button>
+        </div>
+    </div>
+
+    <div class="alert alert-info py-2 small mb-4">
+        <i class="bi bi-info-circle me-2"></i>Figures in <strong>USD</strong> unless otherwise stated.
+    </div>
+
+    <!-- Report Loop -->
+    <div *ngFor="let item of reportItems" class="report-card bg-white p-0">
+        <!-- Top Row: Policy Figures -->
+        <div class="table-responsive">
+            <table class="table table-bordered mb-0">
+                <thead>
+                    <tr class="table-header-row text-center">
+                        <th class="text-start ps-3" style="width: 25%;">Policy No.</th>
+                        <th class="text-end">{{ item.isEndorsement ? 'Increased SIV (100%)' : 'SIV (100%)' }}</th>
+                        <th class="text-end">GDIC Share</th>
+                        <th class="text-end">Retention-GDIC</th>
+                        <th class="text-end">Treaty</th>
+                        <th class="text-end">Fac</th>
+                        <th class="text-end pe-3">Placement %</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="table-data-row">
+                        <td class="ps-3 text-primary">{{ item.policyNo }}</td>
+                        <td class="text-end">{{ item.siv | number:'1.0-0' }}</td>
+                        <td class="text-end">{{ item.gdicShare | number:'1.0-0' }}</td>
+                        <td class="text-end text-muted">{{ item.retention | number:'1.0-0' }}</td>
+                        <td class="text-end text-muted">{{ item.treaty | number:'1.0-0' }}</td>
+                        <td class="text-end fw-bold text-dark">{{ item.fac | number:'1.0-0' }}</td>
+                        <td class="text-end pe-3">{{ item.placementPercent | number:'1.2-2' }}%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Middle Row: Broker Breakdown -->
+        <div class="p-3 bg-white">
+            <h6 class="fw-bold fs-7 text-uppercase text-muted mb-2 border-bottom pb-1" style="font-size: 0.75rem;">
+                Facultative Broker's Name</h6>
+            <div class="table-responsive">
+                <table class="table table-sm table-borderless broker-table mb-0 w-100">
+                    <tbody>
+                        <tr *ngFor="let broker of item.brokers" [class.highlight-row]="broker.isHighlight">
+                            <td class="ps-2 text-dark">{{ broker.name }}</td>
+                            <td class="text-end fw-semibold" style="width: 150px;">{{ broker.share | number:'1.2-2' }}%
+                            </td>
+                        </tr>
+                        <!-- Total Row -->
+                        <tr class="border-top">
+                            <td class="ps-2 fw-bold text-end pe-3">Total</td>
+                            <td class="text-end fw-bold">{{ item.placementPercent | number:'1.2-2' }}%</td>
+                        </tr>
+                        <!-- Balance Row -->
+                        <tr class="bg-light">
+                            <td class="ps-2 text-danger small">Yet to complete Balance Share</td>
+                            <td class="text-end fw-bold text-danger">{{ item.remainingPercent | number:'1.2-2' }}%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

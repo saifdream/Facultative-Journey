@@ -1,0 +1,300 @@
+<div class="container-fluid p-4">
+    <!-- Header -->
+    <div class="header-section mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <button class="btn btn-link p-0 text-muted" (click)="goBack()">
+                    <i class="bi bi-arrow-left fs-4"></i>
+                </button>
+                <h2 class="fw-bold mb-0">Debit / Credit Note Entry</h2>
+            </div>
+            <p class="text-muted small mb-0 ms-4 ps-2">Document No: <span class="fw-bold text-dark">{{ documentNo
+                    }}</span></p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary px-4" style="border-radius: 5px;"
+                (click)="goBack()">Cancel</button>
+            <button class="btn btn-primary px-4 shadow-sm" style="border-radius: 5px;" (click)="saveDnCn()">Save
+                Note</button>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Policy & Note Info -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0" style="border-radius: 10px;">
+                <div class="card-header bg-white border-bottom-0 pt-3">
+                    <h6 class="fw-bold text-primary mb-0"><i class="bi bi-info-circle me-2"></i>Note Information</h6>
+                </div>
+                <div class="card-body pt-0">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="small text-muted text-uppercase ls-1 d-block mb-1">Transaction Type</label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="transType" id="typeDN" value="DN"
+                                    [(ngModel)]="transactionType">
+                                <label class="btn btn-outline-primary btn-sm" for="typeDN">Debit Note</label>
+
+                                <input type="radio" class="btn-check" name="transType" id="typeCN" value="CN"
+                                    [(ngModel)]="transactionType">
+                                <label class="btn btn-outline-primary btn-sm" for="typeCN">Credit Note</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="small text-muted text-uppercase ls-1 d-block">Select Policy /
+                                Endorsement</label>
+                            <select class="form-select form-select-sm mt-1" [(ngModel)]="selectedRelatedDocument">
+                                <option *ngFor="let ref of availableReferences" [value]="ref">{{ ref }}</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="small text-muted text-uppercase ls-1 d-block">MRE Reference</label>
+                            <input type="text" class="form-control form-control-sm mt-1" [(ngModel)]="mreReference">
+                        </div>
+                        <div class="col-12">
+                            <label class="small text-muted text-uppercase ls-1 d-block">Document Date</label>
+                            <input type="date" class="form-control form-control-sm mt-1" [(ngModel)]="documentDate">
+                        </div>
+                        <div class="col-12">
+                            <label class="small text-muted text-uppercase ls-1 d-block">Installment</label>
+                            <div class="input-group input-group-sm mt-1">
+                                <span class="input-group-text">No</span>
+                                <input type="number" class="form-control" [(ngModel)]="installmentNo">
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="small text-muted text-uppercase ls-1 d-block">Due Date</label>
+                            <input type="date" class="form-control form-control-sm mt-1" [(ngModel)]="dueDate">
+                        </div>
+                        <div class="col-12 border-top pt-2">
+                            <label class="small text-muted text-uppercase ls-1 d-block">Currency</label>
+                            <select class="form-select form-select-sm mt-1" [(ngModel)]="currency">
+                                <option value="BDT">BDT</option>
+                                <option value="USD">USD</option>
+                                <option value="EUR">EUR</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Policy & Endorsement Info (Aligned with Fac Arrangement) -->
+            <div class="card shadow-sm border-0 mt-3" style="border-radius: 10px;">
+                <div class="card-header bg-white border-bottom-0 pt-3 d-flex justify-content-between align-items-center clickable"
+                    (click)="isPolicyInfoExpanded = !isPolicyInfoExpanded" style="cursor: pointer;">
+                    <h6 class="fw-bold text-primary mb-0"><i class="bi bi-file-earmark-text me-2"></i>Policy &
+                        Endorsement Info</h6>
+                    <i class="bi" [class.bi-chevron-down]="!isPolicyInfoExpanded"
+                        [class.bi-chevron-up]="isPolicyInfoExpanded"></i>
+                </div>
+                <div class="card-body pt-0" [hidden]="!isPolicyInfoExpanded">
+                    <!-- Policy Subsection -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-muted small text-uppercase mb-3 pb-2 border-bottom">Policy</h6>
+                        <div class="row g-2 mb-3">
+                            <div class="col-12">
+                                <label class="small text-muted text-uppercase ls-1 d-block mb-1">No</label>
+                                <div class="fw-medium text-primary small">{{ documentNo }}</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="small text-muted text-uppercase ls-1 d-block mb-1">Situation</label>
+                                <div class="small text-muted">{{ coverNoteDetails.situation }}</div>
+                            </div>
+                            <div class="col-6">
+                                <label class="small text-muted text-uppercase ls-1 d-block mb-1">Valid From</label>
+                                <div class="small">11-Dec-2025</div>
+                            </div>
+                            <div class="col-6">
+                                <label class="small text-muted text-uppercase ls-1 d-block mb-1">Valid To</label>
+                                <div class="small">10-Dec-2026</div>
+                            </div>
+                        </div>
+
+                        <!-- Child Info for Policy -->
+                        <div class="mt-3 bg-light p-2 rounded">
+                            <div class="d-flex align-items-center justify-content-between mb-2 px-1 clickable"
+                                (click)="isInterestsExpanded = !isInterestsExpanded" style="cursor: pointer;">
+                                <label class="small text-uppercase fw-bold text-muted mb-0">Interests</label>
+                                <i class="bi" [class.bi-chevron-down]="!isInterestsExpanded"
+                                    [class.bi-chevron-up]="isInterestsExpanded"></i>
+                            </div>
+                            <div class="table-responsive" *ngIf="isInterestsExpanded">
+                                <table class="table table-sm table-borderless align-middle mb-0"
+                                    style="font-size: 0.75rem;">
+                                    <tbody>
+                                        <ng-container *ngFor="let interest of childInterests">
+                                            <tr class="border-bottom-sm">
+                                                <td class="ps-1 fw-medium text-dark">{{ interest.name }}</td>
+                                                <td class="text-end fw-semibold">{{ interest.actualAmount |
+                                                    number:'1.2-2' }}</td>
+                                            </tr>
+                                        </ng-container>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Endorsement / Amendment Subsection -->
+                    <div class="mt-4">
+                        <h6 class="fw-bold text-muted small text-uppercase mb-3 pb-2 border-bottom">Endorsements</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-borderless align-middle mb-0" style="font-size: 0.8rem;">
+                                <tbody>
+                                    <ng-container *ngFor="let end of endorsements">
+                                        <!-- Level 1: Endorsement Row -->
+                                        <tr class="border-bottom clickable" (click)="end.isExpanded = !end.isExpanded"
+                                            style="cursor: pointer;">
+                                            <td class="ps-2 py-2">
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <i class="bi text-muted small"
+                                                        [class.bi-chevron-right]="!end.isExpanded"
+                                                        [class.bi-chevron-down]="end.isExpanded"></i>
+                                                    <div class="fw-medium text-primary text-truncate"
+                                                        style="max-width: 150px;">{{ end.no }}</div>
+                                                </div>
+                                            </td>
+                                        </tr>
+
+                                        <!-- Level 1 Expanded: Interests Table -->
+                                        <tr *ngIf="end.isExpanded">
+                                            <td class="p-0 border-0">
+                                                <div class="ms-2 mb-2 bg-light p-2 rounded border-start border-3 border-primary"
+                                                    style="font-size: 0.7rem;">
+                                                    <div class="small fw-bold text-muted mb-1">Interests</div>
+                                                    <div *ngFor="let interest of end.interests" class="mb-1 ps-2">
+                                                        <div class="fw-medium">{{ interest.name }}</div>
+                                                        <div class="text-muted small">Amt: {{ interest.interestAmount |
+                                                            number:'1.2-2' }}</div>
+                                                    </div>
+                                                    <div *ngIf="!end.interests?.length" class="text-muted fst-italic">No
+                                                        details</div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </ng-container>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed RI Distribution -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0" style="border-radius: 10px; min-height: 500px;">
+                <div
+                    class="card-header bg-white border-bottom-0 pt-3 d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold text-primary mb-0"><i class="bi bi-file-earmark-text me-2"></i>Financial
+                        Particulars</h6>
+                    <button class="btn btn-sm btn-link text-primary text-decoration-none fw-semibold"
+                        (click)="addReinsurer()">
+                        <i class="bi bi-plus-lg"></i> Add Item
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                            <thead class="bg-light text-muted small text-uppercase">
+                                <tr>
+                                    <th class="ps-3 border-0">Broker</th>
+                                    <th class="border-0">Reinsurer</th>
+                                    <th class="text-end border-0">Rate</th>
+                                    <th class="text-center border-0">Placed %</th>
+                                    <th class="text-end border-0">Share Prem (Gross)</th>
+                                    <th class="text-center border-0">Comm %</th>
+                                    <th class="text-end border-0">Comm Amt</th>
+                                    <th class="text-end border-0">Net Premium</th>
+                                    <th class="text-center border-0" style="width: 40px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let ri of riDistributions; let i = index">
+                                    <td class="ps-3">
+                                        <select class="form-select form-select-sm border-0 bg-light"
+                                            [(ngModel)]="ri.broker" style="width: 130px;">
+                                            <option *ngFor="let b of brokers" [value]="b">{{ b }}</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select class="form-select form-select-sm border-0 bg-light"
+                                            [(ngModel)]="ri.reinsurer" style="width: 130px;">
+                                            <option *ngFor="let r of reinsurers" [value]="r">{{ r }}</option>
+                                        </select>
+                                    </td>
+                                    <td class="text-end">
+                                        <input type="number"
+                                            class="form-control form-control-sm text-end border-0 bg-light"
+                                            [(ngModel)]="ri.rate" style="width: 80px;">
+                                    </td>
+                                    <td class="text-center">
+                                        <input type="number"
+                                            class="form-control form-control-sm text-center border-0 bg-light"
+                                            [(ngModel)]="ri.placement" style="width: 70px;">
+                                    </td>
+                                    <td class="text-end">
+                                        <input type="number"
+                                            class="form-control form-control-sm text-end border-0 bg-light fw-bold"
+                                            [(ngModel)]="ri.grossPremium" (change)="calculateRow(ri)"
+                                            style="width: 110px;">
+                                    </td>
+                                    <td class="text-center">
+                                        <input type="number"
+                                            class="form-control form-control-sm text-center border-0 bg-light"
+                                            [(ngModel)]="ri.commissionPercent" (change)="calculateRow(ri)"
+                                            style="width: 60px;">
+                                    </td>
+                                    <td class="text-end">
+                                        <input type="number"
+                                            class="form-control form-control-sm text-end border-0 bg-light text-danger"
+                                            [(ngModel)]="ri.commissionAmount" readonly style="width: 100px;">
+                                    </td>
+                                    <td class="text-end">
+                                        <input type="number"
+                                            class="form-control form-control-sm text-end border-0 bg-light fw-bold text-success"
+                                            [(ngModel)]="ri.netPremium" readonly style="width: 110px;">
+                                    </td>
+                                    <td class="text-center">
+                                        <button class="btn btn-link btn-sm text-danger p-0" (click)="removeReinsurer(i)"
+                                            title="Remove Item">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr class="fw-bold bg-light border-top">
+                                    <td colspan="4" class="text-end pe-3">TOTAL</td>
+                                    <td class="text-end">{{ totalGrossPremium | number:'1.2-2' }}</td>
+                                    <td></td>
+                                    <td class="text-end text-danger">{{ totalCommission | number:'1.2-2' }}</td>
+                                    <td class="text-end text-success">{{ totalNetPremium | number:'1.2-2' }}</td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-top-0 pt-4 pb-4">
+                    <div class="row justify-content-end">
+                        <div class="col-md-5">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Total Share Premium</span>
+                                <span class="fw-bold">{{ totalGrossPremium | number:'1.2-2' }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Less: Total RI Commission</span>
+                                <span class="fw-bold text-danger">({{ totalCommission | number:'1.2-2' }})</span>
+                            </div>
+                            <div class="border-top my-2"></div>
+                            <div class="d-flex justify-content-between">
+                                <span class="fw-bold h6 mb-0">Net Premium Payable</span>
+                                <span class="fw-bold h5 mb-0 text-primary">{{ totalNetPremium | number:'1.2-2' }} {{
+                                    currency }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,134 @@
+<div class="header-section mb-4 d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="fw-bold mb-1">Facultative List</h2>
+        <p class="text-muted small mb-0">Manage and browse all facultative cessions</p>
+    </div>
+    <div class="d-flex gap-2">
+        <div ngbDropdown class="d-inline-block">
+            <button
+                class="btn btn-primary px-4 py-2 shadow-sm d-flex align-items-center gap-2 dropdown-toggle custom-dropdown-toggle"
+                style="border-radius: 5px !important;" ngbDropdownToggle id="dropdownNewCession">
+                <span>New Cession</span>
+            </button>
+            <div ngbDropdownMenu aria-labelledby="dropdownNewCession" class="shadow border-0 mt-2"
+                style="border-radius: 5px;">
+                <button ngbDropdownItem class="py-2 px-3 d-flex align-items-center gap-2"
+                    [routerLink]="['/policy-selection']" [queryParams]="{ type: 'GENERAL' }">
+                    <span>General FAC</span>
+                </button>
+                <button ngbDropdownItem class="py-2 px-3 d-flex align-items-center gap-2"
+                    [routerLink]="['/policy-selection']" [queryParams]="{ type: 'DIRECT' }">
+                    <span>Direct FAC</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="filter-section">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="filter-label">Search by Cession</label>
+            <div class="position-relative">
+                <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+                <input type="text" class="search-input ps-5" placeholder="e.g. 0035/2025" [(ngModel)]="searchCession">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <label class="filter-label">Class Code</label>
+            <ng-select [items]="classCodeOptions" [multiple]="true" placeholder="All Classes"
+                [(ngModel)]="selectedClassCodes" class="custom-ng-select">
+            </ng-select>
+        </div>
+        <div class="col-md-3">
+            <label class="filter-label">Fac Type</label>
+            <ng-select [items]="facTypeOptions" bindLabel="label" bindValue="value" [clearable]="false"
+                [(ngModel)]="selectedFacType" class="custom-ng-select">
+            </ng-select>
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-outline-secondary w-100 py-2 d-flex align-items-center justify-content-center gap-2"
+                style="border-radius: 5px;" (click)="resetFilters()">
+                <i class="bi bi-arrow-counterclockwise"></i>
+                <span>Reset</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="premium-card">
+    <div class="table-responsive">
+        <table class="table table-glass mb-0">
+            <thead>
+                <tr>
+                    <th>Cession No.</th>
+                    <th>Insured</th>
+                    <th>Document No.</th>
+                    <th>Fac Amount</th>
+                    <th>Arrangement Date</th>
+                    <th>Is Direct FAC</th>
+                    <th class="text-center">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of filteredItems">
+                    <td>
+                        <span class="fw-semibold text-dark">{{ item.cessionNo }}</span>
+                        <div class="text-muted small">{{ item.classCode }}</div>
+                    </td>
+                    <td>{{ item.insured }}</td>
+                    <td>
+                        <code class="text-primary small px-2 py-1 bg-light rounded">{{ item.documentNo }}</code>
+                    </td>
+                    <td class="fw-bold text-dark">
+                        {{ item.facAmount | currency:'':'':'1.2-2' }}
+                    </td>
+                    <td>
+                        <span class="text-muted">
+                            <i class="bi bi-calendar3 me-2"></i>{{ item.arrangementDate | date:'dd-MMM-yyyy' }}
+                        </span>
+                    </td>
+                    <td>
+                        <span [class]="item.isDirectFac ? 'badge-direct' : 'badge-fac'">
+                            <i class="bi" [class.bi-check-circle-fill]="item.isDirectFac"
+                                [class.bi-info-circle]="!item.isDirectFac"></i>
+                            <span class="ms-1">{{ item.isDirectFac ? 'Direct' : 'General' }}</span>
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex justify-content-center">
+                            <div ngbDropdown class="d-inline-block action-dropdown">
+                                <button class="action-btn btn-light dropdown-toggle" ngbDropdownToggle
+                                    id="dropdownAction">
+                                    <i class="bi bi-three-dots-vertical"></i>
+                                </button>
+                                <div ngbDropdownMenu aria-labelledby="dropdownAction">
+                                    <button ngbDropdownItem (click)="viewItem(item)">
+                                        <i class="bi bi-eye text-success"></i> View Detail
+                                    </button>
+                                    <button ngbDropdownItem (click)="editItem(item)">
+                                        <i class="bi bi-pencil text-primary"></i> Edit Cession
+                                    </button>
+                                    <button ngbDropdownItem (click)="navigateToDnCn(item)">
+                                        <i class="bi bi-file-earmark-spreadsheet text-info"></i> DN/CN Entry
+                                    </button>
+                                    <button ngbDropdownItem (click)="viewPlacementStatus(item)">
+                                        <i class="bi bi-bar-chart-line text-secondary"></i> Placement Status
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <tr *ngIf="filteredItems.length === 0">
+                    <td colspan="7" class="text-center py-5">
+                        <div class="text-muted">
+                            <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                            No results found matches your search criteria.
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

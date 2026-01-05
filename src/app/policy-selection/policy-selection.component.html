@@ -1,0 +1,80 @@
+<div class="header-section mb-4 d-flex justify-content-between align-items-center">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <button class="btn btn-link p-0 text-muted" (click)="goBack()">
+                <i class="bi bi-arrow-left fs-4"></i>
+            </button>
+            <h3 class="fw-bold mb-0">Policy</h3>
+        </div>
+        <p class="text-muted small mb-0 ms-4 ps-2">Select a policy to create a new facultative cession</p>
+    </div>
+</div>
+
+<div class="filter-section">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-6">
+            <label class="filter-label">Search Document No or Insured</label>
+            <div class="position-relative">
+                <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+                <input type="text" class="search-input ps-5" placeholder="e.g. 910006 or Alpha Corp"
+                    [(ngModel)]="searchPolicy">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="premium-card">
+    <div class="table-responsive">
+        <table class="table table-glass mb-0">
+            <thead>
+                <tr>
+                    <th>Document No.</th>
+                    <th>Insured Name</th>
+                    <th class="text-center">GDIC Share(%)</th>
+                    <th class="text-end">
+                        {{ selectionType === 'DIRECT' ? 'FAC Amount' : 'FAC Amount (Retention + Treaty Amount)' }}
+                    </th>
+                    <th class="text-end">Treaty Sum Insured</th>
+                    <th class="text-center">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let policy of filteredPolicies">
+                    <td>
+                        <span class="fw-bold text-primary">{{ policy.documentNo }}</span>
+                    </td>
+                    <td>{{ policy.insuredName }}</td>
+                    <td class="text-center">
+                        <span class="badge bg-light text-primary border" style="border-radius: 3px;">
+                            {{ policy.gdicShare }}%
+                        </span>
+                    </td>
+                    <td class="text-end fw-semibold">
+                        {{ policy.sumInsured | currency: '': '': '1.2-2' }}
+                    </td>
+                    <td class="text-end fw-semibold text-muted">
+                        {{ policy.treatySumInsured | currency: '': '': '1.2-2' }}
+                    </td>
+                    <td class="text-center">
+                        <div class="d-flex gap-2 justify-content-center">
+                            <button class="btn btn-primary btn-sm px-3" style="border-radius: 5px;"
+                                (click)="selectPolicy(policy)">
+                                Select
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm" style="border-radius: 5px;"
+                                [title]="'Print ' + policy.documentNo" (click)="printPolicy(policy)">
+                                <i class="bi bi-printer"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                <tr *ngIf="filteredPolicies.length === 0">
+                    <td colspan="10" class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox fs-1 d-block mb-3 opacity-25"></i>
+                        No policies found matching your search.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,197 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+@import "bootstrap/scss/bootstrap";
+@import "bootstrap-icons/font/bootstrap-icons.css";
+@import "@ng-select/ng-select/themes/default.theme.css";
+
+.filter-section {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 5px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  margin-bottom: 2rem;
+  
+  .filter-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 0.5rem;
+    display: block;
+    letter-spacing: 0.025em;
+  }
+}
+
+.custom-ng-select {
+  .ng-select-container {
+    border-radius: 5px !important;
+    border: 1px solid #e2e8f0 !important;
+    padding: 0.25rem 0.5rem !important;
+    min-height: 42px !important;
+    
+    &:hover {
+      border-color: #cbd5e1 !important;
+    }
+  }
+  
+  &.ng-select-focused .ng-select-container {
+    border-color: #6366f1 !important;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1) !important;
+  }
+}
+
+.search-input {
+  border-radius: 5px;
+  border: 1px solid #e2e8f0;
+  padding: 0.65rem 1rem;
+  font-size: 0.875rem;
+  width: 100%;
+  transition: all 0.2s;
+  
+  &:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    outline: none;
+  }
+}
+
+:root {
+  --primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.3);
+  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background-color: #f8fafc;
+  color: #1e293b;
+  min-height: 100vh;
+}
+
+.premium-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.table-glass {
+  thead {
+    background: var(--primary-gradient);
+    color: white;
+    th {
+      font-weight: 500;
+      border: none;
+      padding: 1.25rem 1rem;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+  }
+
+  tbody {
+    tr {
+      background: transparent;
+      transition: all 0.2s ease;
+      cursor: pointer;
+
+      &:hover {
+        background: rgba(99, 102, 241, 0.05);
+        transform: scale(1.002);
+      }
+
+      td {
+        padding: 1.25rem 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 0.875rem;
+        color: #475569;
+      }
+    }
+  }
+}
+
+.badge-direct {
+  background: #dcfce7;
+  color: #15803d;
+  padding: 0.5rem 1rem;
+  border-radius: 3px;
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+.badge-fac {
+  background: #fefce8;
+  color: #a16207;
+  padding: 0.5rem 1rem;
+  border-radius: 3px;
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+.action-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  transition: all 0.2s;
+  border: none;
+  background: #f1f5f9;
+  color: #64748b;
+
+  &:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  &.btn-view:hover { background: #dcfce7; color: #15803d; }
+  &.btn-edit:hover { background: #dbeafe; color: #1d4ed8; }
+  &.btn-delete:hover { background: #fee2e2; color: #b91c1c; }
+}
+
+.action-dropdown {
+  .dropdown-toggle::after {
+    display: none;
+  }
+  
+  .dropdown-menu {
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    border-radius: 5px;
+    padding: 0.5rem;
+    min-width: 120px;
+    
+    .dropdown-item {
+      border-radius: 3px;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #475569;
+      
+      &:hover {
+        background-color: #f1f5f9;
+        color: #0f172a;
+      }
+      
+      i {
+        font-size: 1rem;
+      }
+      
+      &.text-danger:hover {
+        background-color: #fee2e2;
+        color: #b91c1c;
+      }
+    }
+  }
+}
+
+.custom-dropdown-toggle::after {
+  display: none !important;
+}

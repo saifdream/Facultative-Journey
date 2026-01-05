@@ -1,0 +1,518 @@
+<div class="header-section mb-4 d-flex justify-content-between align-items-center">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <button class="btn btn-link p-0 text-muted" (click)="goBack()">
+                <i class="bi bi-arrow-left fs-4"></i>
+            </button>
+            <h2 class="fw-bold mb-0">FAC Arrangement</h2>
+        </div>
+        <p class="text-muted small mb-0 ms-4 ps-2">Define the facultative arrangement for the selected policy</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-secondary px-4" style="border-radius: 5px;" (click)="goBack()">Cancel</button>
+        <button class="btn btn-primary px-4 shadow-sm" style="border-radius: 5px;" (click)="saveArrangement()">Save
+            Arrangement</button>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- LEFT COLUMN -->
+    <div class="col-lg-5">
+        <!-- Section 1: Policy & Endorsement Information -->
+        <div class="arrangement-card mb-4">
+            <div class="section-header">
+                <i class="bi bi-file-earmark-text me-2 text-primary"></i>Policy & Endorsement Info
+            </div>
+            <div class="p-4">
+                <!-- Policy Subsection -->
+                <div class="mb-5">
+                    <h6 class="fw-bold text-muted small text-uppercase mb-3 pb-2 border-bottom">Policy</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-12">
+                            <label class="form-label d-block text-uppercase small ls-1">No</label>
+                            <div class="form-control-static text-primary">{{ documentNo }}</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label d-block text-uppercase small ls-1">Insured Name</label>
+                            <div class="form-control-static small">GDIC Corp</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label d-block text-uppercase small ls-1">Situation (Location)</label>
+                            <div class="form-control-static small text-muted">{{ coverNoteDetails.situation }}</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label d-block text-uppercase small ls-1">Risk Type</label>
+                            <div class="form-control-static small fw-medium">{{ coverNoteDetails.riskType }}</div>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label d-block text-uppercase small ls-1">Construction</label>
+                            <div class="form-control-static small">{{ coverNoteDetails.construction }}</div>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label d-block text-uppercase small ls-1">Occupation</label>
+                            <div class="form-control-static small">{{ coverNoteDetails.occupation }}</div>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label d-block text-uppercase small ls-1">Valid From</label>
+                            <div class="form-control-static small">01-Jan-2024</div>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label d-block text-uppercase small ls-1">Valid To</label>
+                            <div class="form-control-static small">31-Dec-2024</div>
+                        </div>
+                    </div>
+
+                    <!-- Child Info for Policy -->
+                    <div class="mt-3 bg-light p-2 rounded">
+                        <div class="d-flex align-items-center justify-content-between mb-2 px-1 clickable"
+                            (click)="isInterestsExpanded = !isInterestsExpanded" style="cursor: pointer;">
+                            <label class="form-label d-block text-uppercase small ls-1 mb-0">Interests</label>
+                            <i class="bi" [class.bi-chevron-down]="!isInterestsExpanded"
+                                [class.bi-chevron-up]="isInterestsExpanded"></i>
+                        </div>
+                        <div class="table-responsive" *ngIf="isInterestsExpanded">
+                            <table class="table table-sm table-borderless align-middle mb-0" style="font-size: 0.7rem;">
+                                <thead>
+                                    <tr class="text-muted border-bottom">
+                                        <th class="ps-1">Interest Name</th>
+                                        <th>Location</th>
+                                        <th class="text-end">Actual Amount</th>
+                                        <th class="text-end">Interest Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <ng-container *ngFor="let interest of childInterests">
+                                        <tr class="border-bottom-sm clickable"
+                                            (click)="interest.isExpanded = !interest.isExpanded"
+                                            style="cursor: pointer;">
+                                            <td class="ps-1 py-2 fw-medium text-dark">
+                                                <i class="bi me-2 text-muted small"
+                                                    [class.bi-chevron-right]="!interest.isExpanded"
+                                                    [class.bi-chevron-down]="interest.isExpanded"></i>
+                                                {{ interest.name }}
+                                            </td>
+                                            <td class="text-muted">{{ interest.location }}</td>
+                                            <td class="text-end fw-semibold">{{ interest.actualAmount | number:'1.2-2'
+                                                }}</td>
+                                            <td class="text-end text-primary fw-bold">{{ interest.interestAmount |
+                                                number:'1.2-2' }}</td>
+                                        </tr>
+                                        <!-- Nested Perils for Policy -->
+                                        <tr *ngIf="interest.isExpanded">
+                                            <td colspan="5" class="p-0">
+                                                <div class="ms-3 mb-2 border-start ps-3 py-1"
+                                                    style="background: rgba(0,0,0,0.01);">
+                                                    <table class="table table-sm table-borderless mb-0"
+                                                        style="font-size: 0.65rem;">
+                                                        <thead>
+                                                            <tr class="text-muted opacity-75">
+                                                                <th>Peril Code</th>
+                                                                <th>Peril Name</th>
+                                                                <th class="text-end">Peril Amount</th>
+                                                                <th class="text-end">Rate</th>
+                                                                <th class="text-end">Premium</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr *ngFor="let peril of interest.perils">
+                                                                <td class="fw-bold">{{ peril.code }}</td>
+                                                                <td>{{ peril.name }}</td>
+                                                                <td class="text-end text-muted">{{ peril.amount |
+                                                                    number:'1.2-2' }}</td>
+                                                                <td class="text-end text-muted">{{ peril.rate }}%</td>
+                                                                <td class="text-end fw-bold text-dark">{{ peril.premium
+                                                                    | number:'1.2-2' }}</td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </ng-container>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Endorsement / Amendment Subsection -->
+                <div class="mt-4">
+                    <h6 class="fw-bold text-muted small text-uppercase mb-3 pb-2 border-bottom">Endorsement / Amendment
+                        Document Information</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-borderless align-middle mb-0" style="font-size: 0.75rem;">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="ps-2">No</th>
+                                    <th>Dates</th>
+                                    <th>Insured</th>
+                                    <th class="text-end pe-2">Share</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <ng-container *ngFor="let end of endorsements">
+                                    <tr class="border-bottom">
+                                        <td class="ps-2 py-2">
+                                            <div class="fw-bold text-primary">{{ end.no }}</div>
+                                        </td>
+                                        <td>
+                                            <div class="text-muted">{{ end.fromDate }}</div>
+                                            <div class="text-muted">{{ end.toDate }}</div>
+                                        </td>
+                                        <td class="text-truncate" style="max-width: 80px;">{{ end.insuredName }}</td>
+                                        <td class="text-end pe-2 fw-semibold">{{ end.gdicShare }}</td>
+                                    </tr>
+                                    <!-- Nested Child Info for Each Endorsement -->
+                                    <tr>
+                                        <td colspan="4" class="p-0">
+                                            <div class="ms-2 mb-3 bg-light p-2 rounded" style="font-size: 0.75rem;">
+                                                <!-- <div class="d-flex align-items-center justify-content-between mb-2 px-1 clickable"
+                                                    (click)="end.isExpanded = !end.isExpanded" style="cursor: pointer;">
+                                                    <div class="fw-bold text-muted small text-uppercase">Endorsement
+                                                        Details ({{ end.type }})</div>
+                                                    <i class="bi" [class.bi-chevron-down]="!end.isExpanded"
+                                                        [class.bi-chevron-up]="end.isExpanded"></i>
+                                                </div> -->
+
+                                                <!-- Movement Table (Original vs Revised) -->
+                                                <!-- <div class="table-responsive mb-3" *ngIf="end.isExpanded">
+                                                    <table class="table table-sm table-bordered bg-white mb-0">
+                                                        <thead class="bg-light">
+                                                            <tr class="text-center text-muted text-uppercase"
+                                                                style="font-size: 0.7rem;">
+                                                                <th class="text-start ps-3">Item</th>
+                                                                <th class="text-end">Sum Insured (USD)</th>
+                                                                <th class="text-center">Shares</th>
+                                                                <th class="text-end pe-3">Exposure (USD)</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr *ngFor="let move of end.movements"
+                                                                [class.fw-bold]="move.type === 'REVISED'">
+                                                                <td class="ps-3">{{ move.type }}</td>
+                                                                <td class="text-end">{{ move.sumInsured | number:'1.2-2'
+                                                                    }}</td>
+                                                                <td class="text-center">{{ move.share }}%</td>
+                                                                <td class="text-end pe-3">{{ move.exposure |
+                                                                    number:'1.2-2' }}</td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div> -->
+
+                                                <!-- Existing Interests Table (Collapsible) -->
+                                                <div class="text-muted small ps-1 mb-1 mt-2 fw-bold text-uppercase">
+                                                    Interests</div>
+                                                <div class="table-responsive" *ngIf="end.isExpanded">
+                                                    <table class="table table-sm table-borderless align-middle mb-0"
+                                                        style="font-size: 0.7rem;">
+                                                        <thead>
+                                                            <tr class="text-muted border-bottom">
+                                                                <th class="ps-1">Interest Name</th>
+                                                                <th>Location</th>
+                                                                <th class="text-end">Actual Amount</th>
+                                                                <th class="text-end">Interest Amount</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <ng-container *ngFor="let interest of end.interests">
+                                                                <tr class="border-bottom-sm clickable"
+                                                                    (click)="interest.isExpanded = !interest.isExpanded"
+                                                                    style="cursor: pointer;">
+                                                                    <td class="ps-1 py-1 fw-medium text-dark">
+                                                                        <i class="bi me-2 text-muted small"
+                                                                            [class.bi-chevron-right]="!interest.isExpanded"
+                                                                            [class.bi-chevron-down]="interest.isExpanded"></i>
+                                                                        {{ interest.name }}
+                                                                    </td>
+                                                                    <td class="text-muted">{{ interest.location }}</td>
+                                                                    <td class="text-end fw-semibold">{{
+                                                                        interest.actualAmount | number:'1.2-2' }}</td>
+                                                                    <td class="text-end text-primary fw-bold">{{
+                                                                        interest.interestAmount | number:'1.2-2' }}</td>
+                                                                </tr>
+                                                                <tr *ngIf="interest.isExpanded">
+                                                                    <td colspan="5" class="p-0">
+                                                                        <div class="ms-3 mb-2 border-start ps-3 py-1"
+                                                                            style="background: rgba(0,0,0,0.01);">
+                                                                            <table
+                                                                                class="table table-sm table-borderless mb-0"
+                                                                                style="font-size: 0.65rem;">
+                                                                                <thead>
+                                                                                    <tr class="text-muted opacity-75">
+                                                                                        <th>Peril Code</th>
+                                                                                        <th>Peril Name</th>
+                                                                                        <th class="text-end">Peril
+                                                                                            Amount</th>
+                                                                                        <th class="text-end">Rate</th>
+                                                                                        <th class="text-end">Premium
+                                                                                        </th>
+                                                                                    </tr>
+                                                                                </thead>
+                                                                                <tbody>
+                                                                                    <tr
+                                                                                        *ngFor="let peril of interest.perils">
+                                                                                        <td class="fw-bold">{{
+                                                                                            peril.code }}</td>
+                                                                                        <td>{{ peril.name }}</td>
+                                                                                        <td class="text-end text-muted">
+                                                                                            {{ peril.amount |
+                                                                                            number:'1.2-2' }}</td>
+                                                                                        <td class="text-end text-muted">
+                                                                                            {{ peril.rate }}%</td>
+                                                                                        <td
+                                                                                            class="text-end fw-bold text-dark">
+                                                                                            {{ peril.premium |
+                                                                                            number:'1.2-2' }}</td>
+                                                                                    </tr>
+                                                                                </tbody>
+                                                                            </table>
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                            </ng-container>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </ng-container>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Arrangement Summary -->
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="col-lg-7">
+        <!-- Section 2: Arrangement Summary -->
+        <div class="arrangement-card mb-4">
+            <div class="section-header">
+                <i class="bi bi-journal-text me-2 text-primary"></i>Arrangement Summary
+            </div>
+            <div class="p-4">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Period From</label>
+                        <div class="form-control-static small">01-Jan-2024</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Period To</label>
+                        <div class="form-control-static small">31-Dec-2024</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Class Code</label>
+                        <div class="form-control-static small">BGI</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Branch</label>
+                        <div class="form-control-static small">Main Branch</div>
+                    </div>
+                    <div class="col-12 border-top pt-3 mt-2">
+                        <div class="row">
+                            <div class="col-md-4 mb-2">
+                                <label class="form-label mb-0 d-block">Total Sum Insured</label>
+                                <span class="form-control-static small">10,000,000.00</span>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <label class="form-label mb-0 d-block">Own Retention</label>
+                                <span class="form-control-static small">2,000,000.00</span>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <label class="form-label mb-0 d-block">Total Treaty Amount</label>
+                                <span class="form-control-static small">5,000,000.00</span>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <label class="form-label mb-0 d-block text-primary">Applicable Fac Amount</label>
+                                <span class="form-control-static small text-primary fw-bold">
+                                    {{ applicableFacAmount | number: '1.2-2' }}
+                                </span>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <label class="form-label mb-0 d-block text-info">Fac Amount</label>
+                                <ng-container *ngIf="selectionType !== 'DIRECT'">
+                                    <span class="form-control-static small text-info fw-bold">
+                                        {{ totalDistributedAmount | number: '1.2-2' }}
+                                    </span>
+                                </ng-container>
+                                <input *ngIf="selectionType === 'DIRECT'" type="number"
+                                    class="form-control form-control-sm w-75 fw-bold text-info d-inline-block"
+                                    [(ngModel)]="manualFacAmount" (change)="onManualFacAmountChange()"
+                                    style="border-radius: 5px;">
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <label class="form-label mb-0 d-block text-success">Remaining Fac Amount</label>
+                                <span class="form-control-static small text-success fw-bold">{{ remainingFacAmount |
+                                    number:'1.2-2' }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: Fac Calculation -->
+        <div class="arrangement-card mb-4">
+            <div class="section-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-calculator me-2 text-primary"></i>Fac Calculation</span>
+                <span class="badge bg-light text-dark border fw-normal">Currency: BDT</span>
+            </div>
+            <div class="p-4">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded shadow-sm border-start border-primary border-4">
+                            <label class="form-label d-block text-uppercase small ls-1 mb-2">Fac Applicable
+                                Amount</label>
+                            <div class="h5 mb-0 fw-bold text-primary">{{ applicableFacAmount | number:'1.2-2' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded shadow-sm border-start border-info border-4">
+                            <label class="form-label d-block text-uppercase small ls-1 mb-2">Fac Amount</label>
+                            <div class="h5 mb-0 fw-bold text-info">{{ totalDistributedAmount | number:'1.2-2' }}</div>
+                            <div class="small text-muted mt-1">{{ totalPlacementPercent | number:'1.2-2' }}% Placement
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded shadow-sm border-start border-success border-4">
+                            <label class="form-label d-block text-uppercase small ls-1 mb-2">Remaining Amount</label>
+                            <div class="h5 mb-0 fw-bold text-success">{{ remainingFacAmount | number:'1.2-2' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4: Co-insurer -->
+        <div class="arrangement-card mb-4">
+            <div class="section-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-people me-2 text-primary"></i>Co-insurer</span>
+            </div>
+            <div class="p-3">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th style="width: 40px;"></th>
+                                <th style="font-size: 0.75rem;">Company Name</th>
+                                <th style="font-size: 0.75rem;">Address</th>
+                                <th class="text-center" style="font-size: 0.75rem;">percentage</th>
+                                <th class="text-end" style="font-size: 0.75rem;">sum Insured</th>
+                                <th class="text-end" style="font-size: 0.75rem;">Premium</th>
+                                <th class="text-center" style="font-size: 0.75rem;">Leader?</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let insurer of coInsurers; let i = index">
+                                <td class="text-center">
+                                    <input type="checkbox" class="form-check-input" [(ngModel)]="insurer.selected"
+                                        (change)="onCoInsurerChange()" [disabled]="insurer.name === 'GDIC (Self)'"
+                                        style="border-radius: 3px;">
+                                </td>
+                                <td>
+                                    <div class="fw-bold" style="font-size: 0.85rem;">{{ insurer.name }}</div>
+                                </td>
+                                <td class="text-muted small" style="max-width: 200px; font-size: 0.7rem;">
+                                    {{ insurer.address }}
+                                </td>
+                                <td class="text-center">
+                                    <div class="fw-bold" style="font-size: 0.85rem;">{{ insurer.share }}%</div>
+                                </td>
+                                <td class="text-end fw-semibold" style="font-size: 0.8rem;">
+                                    {{ insurer.sumInsured | number:'1.2-2' }}
+                                </td>
+                                <td class="text-end text-primary fw-bold" style="font-size: 0.85rem;">
+                                    {{ insurer.premium | number:'1.2-2' }}
+                                </td>
+                                <td class="text-center">
+                                    <span *ngIf="insurer.isLeader" class="badge bg-success-soft text-success px-2 py-1"
+                                        style="font-size: 0.65rem; border-radius: 3px;">Yes</span>
+                                    <span *ngIf="!insurer.isLeader" class="text-muted small">No</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 5: RI Distribution Section -->
+        <div class="arrangement-card">
+            <div class="section-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-diagram-3 me-2 text-primary"></i>RI Distribution</span>
+                <button class="btn btn-sm btn-link text-primary p-0 fw-semibold text-decoration-none"
+                    (click)="addReinsurer()">
+                    <i class="bi bi-plus-lg me-1"></i>Add Reinsurer
+                </button>
+            </div>
+            <div class="p-3">
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                            <tr style="font-size: 0.75rem;">
+                                <th class="ps-3 border-0">Broker</th>
+                                <th class="border-0">Reinsurer</th>
+                                <th class="text-center border-0" style="width: 100px;">Commission (%)</th>
+                                <th class="text-center border-0" style="width: 100px;">Peril Rate (%)</th>
+                                <th class="text-center border-0" style="width: 100px;">Placement (%)</th>
+                                <th class="text-center border-0" style="width: 50px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let ri of riDistributions; let i = index">
+                                <td class="ps-3">
+                                    <select class="form-select form-select-sm" [(ngModel)]="ri.broker"
+                                        style="border-radius: 3px; font-size: 0.75rem;">
+                                        <option value="">Select Broker</option>
+                                        <option *ngFor="let b of brokers" [value]="b">{{ b }}</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <select class="form-select form-select-sm" [(ngModel)]="ri.reinsurer"
+                                        style="border-radius: 3px; font-size: 0.75rem;">
+                                        <option value="">Select Reinsurer</option>
+                                        <option *ngFor="let r of reinsurers" [value]="r">{{ r }}</option>
+                                    </select>
+                                </td>
+                                <td class="text-center">
+                                    <input type="number" class="form-control form-control-sm text-center"
+                                        [(ngModel)]="ri.commission" style="border-radius: 3px;">
+                                </td>
+                                <td class="text-center">
+                                    <input type="number" class="form-control form-control-sm text-center"
+                                        [(ngModel)]="ri.perilRate" style="border-radius: 3px;">
+                                </td>
+                                <td class="text-center">
+                                    <input type="number" class="form-control form-control-sm text-center"
+                                        [(ngModel)]="ri.placement" style="border-radius: 3px;">
+                                </td>
+                                <td class="text-center">
+                                    <button class="btn btn-link btn-sm text-danger p-0" (click)="removeReinsurer(i)">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr *ngIf="riDistributions.length === 0">
+                                <td colspan="6" class="text-center py-3 text-muted small">No distribtuion data. Click
+                                    'Add Reinsurer' to begin.</td>
+                            </tr>
+                            <tr class="table-primary border-top" *ngIf="riDistributions.length > 0"
+                                style="font-size: 0.85rem;">
+                                <td colspan="4" class="ps-3 fw-bold text-end pe-3">Total Placement</td>
+                                <td class="text-center fw-bold">{{ totalPlacementPercent | number:'1.2-2' }}%</td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
