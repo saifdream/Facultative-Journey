@@ -318,21 +318,25 @@
                         <div class="row">
                             <div class="col-md-4 mb-2">
                                 <label class="form-label mb-0 d-block">Total Sum Insured</label>
-                                <span class="form-control-static small">10,000,000.00</span>
+                                <span class="form-control-static small">{{totalSumInsured | number:'1.2-2'}}</span>
                             </div>
                             <div class="col-md-4 mb-2">
                                 <label class="form-label mb-0 d-block">Own Retention</label>
-                                <span class="form-control-static small">2,000,000.00</span>
+                                <span class="form-control-static small">{{ownRetention | number:'1.2-2'}}</span>
                             </div>
                             <div class="col-md-4 mb-2">
                                 <label class="form-label mb-0 d-block">Total Treaty Amount</label>
-                                <span class="form-control-static small">5,000,000.00</span>
+                                <span class="form-control-static small">{{totalTreatyAmount | number:'1.2-2'}}</span>
                             </div>
                             <div class="col-md-4 mb-2">
                                 <label class="form-label mb-0 d-block text-primary">Applicable Fac Amount</label>
                                 <span class="form-control-static small text-primary fw-bold">
                                     {{ applicableFacAmount | number: '1.2-2' }}
                                 </span>
+                                <div class="small text-muted mt-1">{{ applicableFacAmount / totalSumInsured * 100 |
+                                    number:'1.2-2' }}%
+                                    of sum insured
+                                </div>
                             </div>
                             <div class="col-md-4 mb-2">
                                 <label class="form-label mb-0 d-block text-info">Fac Amount</label>
@@ -345,11 +349,19 @@
                                     class="form-control form-control-sm w-75 fw-bold text-info d-inline-block"
                                     [(ngModel)]="manualFacAmount" (change)="onManualFacAmountChange()"
                                     style="border-radius: 5px;">
+                                <div class="small text-muted mt-1">{{ totalDistributedAmount / totalSumInsured * 100 |
+                                    number:'1.2-2' }}%
+                                    of sum insured
+                                </div>
                             </div>
                             <div class="col-md-4 mb-2">
                                 <label class="form-label mb-0 d-block text-success">Remaining Fac Amount</label>
                                 <span class="form-control-static small text-success fw-bold">{{ remainingFacAmount |
                                     number:'1.2-2' }}</span>
+                                <div class="small text-muted mt-1">{{ remainingFacAmount / totalSumInsured * 100 |
+                                    number:'1.2-2' }}%
+                                    of sum insured
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -358,7 +370,7 @@
         </div>
 
         <!-- Section 3: Fac Calculation -->
-        <div class="arrangement-card mb-4">
+        <!-- <div class="arrangement-card mb-4">
             <div class="section-header d-flex justify-content-between align-items-center">
                 <span><i class="bi bi-calculator me-2 text-primary"></i>Fac Calculation</span>
                 <span class="badge bg-light text-dark border fw-normal">Currency: BDT</span>
@@ -388,7 +400,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> -->
 
         <!-- Section 4: Co-insurer -->
         <div class="arrangement-card mb-4">
@@ -500,13 +512,25 @@
                                 </td>
                             </tr>
                             <tr *ngIf="riDistributions.length === 0">
-                                <td colspan="6" class="text-center py-3 text-muted small">No distribtuion data. Click
+                                <td colspan="6" class="text-center py-3 text-muted small">No distribution data. Click
                                     'Add Reinsurer' to begin.</td>
                             </tr>
                             <tr class="table-primary border-top" *ngIf="riDistributions.length > 0"
                                 style="font-size: 0.85rem;">
-                                <td colspan="4" class="ps-3 fw-bold text-end pe-3">Total Placement</td>
-                                <td class="text-center fw-bold">{{ totalPlacementPercent | number:'1.2-2' }}%</td>
+                                <td colspan="4" class="ps-3 fw-bold text-end pe-3"
+                                    [ngClass]="{ 'text-danger': totalPlacementPercent > totalDistributedAmount / totalSumInsured * 100 }">
+                                    Total Placement</td>
+                                <td class="text-center fw-bold"
+                                    [ngClass]="{ 'text-danger': totalPlacementPercent > totalDistributedAmount / totalSumInsured * 100 }">
+                                    {{ totalPlacementPercent | number:'1.2-2' }}%</td>
+                                <td></td>
+                            </tr>
+                            <tr class="table-secondary border-top" *ngIf="totalPlacementPercent > 0"
+                                style="font-size: 0.85rem;">
+                                <td colspan="4" class="ps-3 fw-bold text-end pe-3 text-danger">Yet to complete Balance
+                                    Share</td>
+                                <td class="text-center fw-bold text-danger">{{ totalYetToCompleteBalanceShare |
+                                    number:'1.2-2' }}%</td>
                                 <td></td>
                             </tr>
                         </tbody>

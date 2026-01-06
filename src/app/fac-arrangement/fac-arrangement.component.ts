@@ -63,8 +63,11 @@ import { FormsModule } from '@angular/forms';
 export class FacArrangementComponent implements OnInit {
   documentNo: string = '';
   selectionType: string = 'GENERAL';
-  applicableFacAmount: number = 3000000.00;
+  applicableFacAmount: number = 4200000.00;
   isInterestsExpanded: boolean = true;
+
+  ownRetention: number = 2000000.00;
+  totalTreatyAmount: number = 1000000.00;
   
   // Cover Note Details (Mock Data from Image)
   coverNoteDetails = {
@@ -111,7 +114,7 @@ export class FacArrangementComponent implements OnInit {
       name: 'GDIC (Self)',
       address: 'GDIC Tower, 12 Dilkusha C/A, Dhaka',
       share: 60,
-      sumInsured: 3000000.00,
+      sumInsured: 4200000.00,
       premium: 60000.00,
       isLeader: true,
       selected: true
@@ -120,7 +123,7 @@ export class FacArrangementComponent implements OnInit {
       name: 'Reliable Insurance Co.',
       address: 'Plot 45, Gulshan Avenue, Dhaka',
       share: 40,
-      sumInsured: 2000000.00,
+      sumInsured: 2800000.00,
       premium: 40000.00,
       isLeader: false,
       selected: false
@@ -131,13 +134,13 @@ export class FacArrangementComponent implements OnInit {
     {
       name: 'Building & Contents',
       location: 'Main Warehouse, Dhaka',
-      actualAmount: 5000000.00,
+      actualAmount: 7000000.00,
       gdicShare: '60.00%',
-      interestAmount: 3000000.00,
+      interestAmount: 4200000.00,
       isExpanded: false,
       perils: [
-        { code: 'FIR', name: 'Fire & Allied Perils', amount: 3000000.00, rate: 0.25, premium: 7500.00 },
-        { code: 'EQK', name: 'Earthquake', amount: 3000000.00, rate: 0.10, premium: 3000.00 }
+        { code: 'FIR', name: 'Fire & Allied Perils', amount: 4200000.00, rate: 0.25, premium: 7500.00 },
+        { code: 'EQK', name: 'Earthquake', amount: 4200000.00, rate: 0.10, premium: 3000.00 }
       ]
     },
     {
@@ -154,8 +157,8 @@ export class FacArrangementComponent implements OnInit {
   ];
 
   riDistributions = [
-    { broker: 'AB Broker', reinsurer: 'Global Re', commission: 15.00, perilRate: 0.25, placement: 25.00 },
-    { broker: 'Direct', reinsurer: 'Trust Re', commission: 10.00, perilRate: 0.25, placement: 15.00 }
+    { broker: 'AB Broker', reinsurer: 'Global Re', commission: 15.00, perilRate: 0.25, placement: 15.00 },
+    { broker: 'Direct', reinsurer: 'Trust Re', commission: 10.00, perilRate: 0.25, placement: 13.57 }
   ];
 
   brokers = ['Direct', 'AB Broker', 'Kiboko Broker', 'Marsh', 'Aon', 'Willis Towers Watson'];
@@ -175,6 +178,10 @@ export class FacArrangementComponent implements OnInit {
     this.riDistributions.splice(index, 1);
   }
 
+  get totalSumInsured(): number {
+    return this.coInsurers.reduce((sum, item) => item.selected ? sum + (item.sumInsured || 0) : sum, 0);
+  }
+
   get totalPlacementPercent(): number {
     return this.riDistributions.reduce((sum, item) => sum + (item.placement || 0), 0);
   }
@@ -184,6 +191,10 @@ export class FacArrangementComponent implements OnInit {
       return this.manualFacAmount || 0;
     }
     return (this.applicableFacAmount * (this.totalPlacementPercent / 100));
+  }
+
+  get totalYetToCompleteBalanceShare(): number {
+    return this.applicableFacAmount / this.totalSumInsured * 100 - this.totalPlacementPercent;
   }
 
   get remainingFacAmount(): number {
@@ -210,7 +221,7 @@ export class FacArrangementComponent implements OnInit {
   calculateFacAmount() {
     this.applicableFacAmount = this.coInsurers
       .filter(insurer => insurer.selected)
-      .reduce((sum, insurer) => sum + (insurer.sumInsured || 0), 0);
+      .reduce((sum, insurer) => sum + (insurer.sumInsured || 0), 0) - this.ownRetention - this.totalTreatyAmount;
       
     // Initially fill Fac Amount with Applicable Amount (or update it when co-insurers change)
     this.manualFacAmount = this.applicableFacAmount;
